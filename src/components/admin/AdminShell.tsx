@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { logoutAction } from "@/app/admin/actions";
 
-export function AdminShell({ active, children }: { active: "links" | "new" | "foods"; children: React.ReactNode }) {
+export function AdminShell({ active, children }: { active: "links" | "new" | "foods" | "specialties"; children: React.ReactNode }) {
   const tab = (key: typeof active, href: string, label: string) => (
     <Link href={href} className={`chip ${active === key ? "active" : ""}`} aria-current={active === key ? "page" : undefined}>
       {label}
@@ -21,6 +21,7 @@ export function AdminShell({ active, children }: { active: "links" | "new" | "fo
         {tab("links", "/admin", "Restaurant–food links")}
         {tab("new", "/admin/links/new", "+ Add link")}
         {tab("foods", "/admin/foods", "Foods")}
+        {tab("specialties", "/admin/specialties", "Specialties")}
       </nav>
       {children}
     </div>

@@ -36,6 +36,10 @@ export const config = {
   admin: {
     sessionHours: 12,
   },
+  // Areas a local specialty can be associated with (BR-047).
+  specialties: {
+    areas: ["Hà Nội", "Hoàn Kiếm"],
+  },
 } as const;
 
 export type RecommendationFactor = keyof typeof config.recommendationWeights;

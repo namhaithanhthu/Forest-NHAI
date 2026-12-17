@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { getFoodBySlug, listCategories } from "@/lib/queries";
 import { FoodThumb } from "@/components/FoodCard";
 import { RestaurantFinder } from "@/components/RestaurantFinder";
+import { specialtiesForFood } from "@/lib/specialties";
+import { claimLabel } from "@/lib/specialty";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function FoodDetailPage({ params }: Props) {
   const food = getFoodBySlug((await params).slug);
   if (!food) notFound();
+  const specialties = specialtiesForFood(food.id);
 
   return (
     <div className="stack">
@@ -35,6 +38,18 @@ export default async function FoodDetailPage({ params }: Props) {
             </Link>
           </p>
           {food.description ? <p>{food.description}</p> : <p className="muted">No description yet.</p>}
+          {specialties.length > 0 && (
+            <p className="small" style={{ marginBottom: 0 }}>
+              Local specialty:{" "}
+              {specialties.map((s, i) => (
+                <span key={s.slug}>
+                  {i > 0 && " · "}
+                  <Link href={`/specialties/${s.slug}`}>{s.name}</Link>{" "}
+                  <span className="muted">({claimLabel(s.claimType, s.area)})</span>
+                </span>
+              ))}
+            </p>
+          )}
         </div>
       </section>
 
