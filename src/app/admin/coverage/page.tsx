@@ -10,14 +10,14 @@ export const metadata: Metadata = { title: "Coverage admin", robots: { index: fa
 
 type Props = { searchParams: Promise<{ show?: string }> };
 
-function linksHref(food: string, filter: string) {
-  return `/admin?filter=${filter}&q=${encodeURIComponent(food)}`;
+function linksHref(foodId: number, filter: string) {
+  return `/admin?filter=${filter}&foodId=${foodId}`;
 }
 
-function Count({ n, food, filter, tone }: { n: number; food: string; filter: string; tone?: string }) {
+function Count({ n, foodId, filter, tone }: { n: number; foodId: number; filter: string; tone?: string }) {
   if (n === 0) return <span className="muted">0</span>;
   return (
-    <Link href={linksHref(food, filter)} style={tone ? { color: tone } : undefined}>
+    <Link href={linksHref(foodId, filter)} style={tone ? { color: tone } : undefined}>
       {n}
     </Link>
   );
@@ -44,10 +44,10 @@ function Row({ f, target }: { f: FoodCoverage; target: number }) {
         <span className="muted"> / {target}</span>
       </td>
       <td>
-        <Count n={f.unverified} food={f.name} filter="unverified" />
+        <Count n={f.unverified} foodId={f.id} filter="unverified" />
       </td>
       <td>
-        <Count n={f.expired} food={f.name} filter="needs-recheck" tone="var(--warn)" />
+        <Count n={f.expired} foodId={f.id} filter="needs-recheck" tone="var(--warn)" />
       </td>
       <td>{f.verifiedPrices || <span className="muted">0</span>}</td>
       <td>{state}</td>
