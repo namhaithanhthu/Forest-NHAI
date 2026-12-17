@@ -308,3 +308,39 @@ export function getRestaurant(id: number): RestaurantDetail | null {
     .sort((a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status] || a.name.localeCompare(b.name, "vi"));
   return { ...r, foods };
 }
+
+/**
+ * Restaurants whose name or cuisine contains a keyword (diacritic-insensitive),
+ * within the radius, nearest first. Used by the chat assistant for free-text wishes.
+ */
+export function searchRestaurantsByText(q: string, center: LatLng, radiusKm: number, limit = 30): RestaurantResult[] {
+  const needle = normalizeSearch(q);
+  if (!needle) return [];
+  const box = boundingBox(center, radiusKm);
+  const rows = getDb()
+    .prepare(
+      `SELECT id, name, address, lat, lng, amenity, cuisine, opening_hours FROM restaurants
+       WHERE status = 'active' AND lat IS NOT NULL AND lng IS NOT NULL
+         AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ?`,
+    )
+    .all(box.minLat, box.maxLat, box.minLng, box.maxLng) as RestaurantRow[];
+  return rows
+    .filter((r) => ` ${normalizeSearch(`${r.name} ${(r.cuisine ?? "").replace(/[_;]/g, " ")}`)} `.includes(` ${needle}`))
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      address: r.address,
+      lat: r.lat,
+      lng: r.lng,
+      amenity: r.amenity,
+      cuisine: r.cuisine,
+      openingHours: r.opening_hours,
+      distanceKm: distanceKm(center, r),
+      match: null,
+      score: 0,
+      reasons: [],
+    }))
+    .filter((r) => r.distanceKm <= radiusKm)
+    .sort((a, b) => a.distanceKm - b.distanceKm)
+    .slice(0, limit);
+}

@@ -13,7 +13,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="vi">
       <body>
         <header className="site-header">
           <div className="container">
@@ -21,10 +21,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               🍜 Food<span>Nearby</span>
             </Link>
             <nav className="nav" aria-label="Main">
-              <Link href="/foods">Foods</Link>
-              <Link href="/restaurants">Nearby</Link>
-              <Link href="/specialties">Specialties</Link>
-              <Link href="/random">Pick for me</Link>
+              <Link href="/">Trợ lý</Link>
+              <Link href="/foods">Món ăn</Link>
+              <Link href="/restaurants">Gần đây</Link>
+              <Link href="/specialties">Đặc sản</Link>
+              <Link href="/random">Chọn ngẫu nhiên</Link>
             </nav>
           </div>
         </header>

@@ -9,6 +9,7 @@ Decide what to eat, then find nearby places that serve it. The MVP covers **Hoà
 
 | Feature | Stories / rules |
 |---|---|
+| **Home page chat assistant:** the user describes what they want in Vietnamese or English; DeepSeek reads the wish, the app searches its own place data, and DeepSeek picks the top 5 and explains why. Facts on each card (distance, type, dish status, price) come from the database, never from the model. Needs `DEEPSEEK_API_KEY`. Limited to 20 messages per visitor per 10 minutes. | `src/lib/agent.ts`, `/api/chat` |
 | Browse food categories, search dishes with or without accents ("pho" finds "Phở") | US-001, US-002, BR-008 |
 | Food detail page with nearby places that serve it, verified places first | US-003, US-004, BR-016, BR-029 |
 | Nearby places on a list and a map, with distance, type, category and sort filters | US-005, US-007, US-012, BR-036 to BR-039 |
