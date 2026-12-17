@@ -11,10 +11,12 @@ import {
   createLink,
   deleteLink,
   parseLinkInput,
+  queueIds,
   setFoodActive,
   updateLink,
   ValidationError,
 } from "@/lib/admin-data";
+import { nextInQueue, parseQueueParams, queueQuery } from "@/lib/queue";
 
 function back(path: string, key: "error" | "ok", message: string): never {
   const sep = path.includes("?") ? "&" : "?";
@@ -73,13 +75,21 @@ export async function createLinkAction(formData: FormData) {
 export async function updateLinkAction(formData: FormData) {
   await requireAdmin();
   const linkId = Number(formData.get("id"));
+  // Queue context from the list page, re-parsed so only known values reach the redirect.
+  const rawQueue = formData.get("queue");
+  const queue = typeof rawQueue === "string" && rawQueue ? parseQueueParams(Object.fromEntries(new URLSearchParams(rawQueue))) : null;
+  const qs = queue ? `?${queueQuery(queue)}` : "";
+  // Work out the next link before saving: a verified link leaves the unverified queue.
+  const nextId = queue && formData.get("intent") === "next" ? nextInQueue(queueIds(queue), linkId) : undefined;
   try {
     updateLink(id(formData.get("id")), parseLinkInput(formData));
   } catch (err) {
-    back(`/admin/links/${linkId}`, "error", errorMessage(err));
+    back(`/admin/links/${linkId}${qs}`, "error", errorMessage(err));
   }
   revalidatePath("/", "layout");
-  back(`/admin/links/${linkId}`, "ok", "Changes saved.");
+  if (queue && nextId) back(`/admin/links/${nextId}${qs}`, "ok", "Saved. Here is the next link.");
+  if (queue && nextId === null) back(`/admin${qs}`, "ok", "Saved. You reached the end of this list.");
+  back(`/admin/links/${linkId}${qs}`, "ok", "Changes saved.");
 }
 
 export async function deleteLinkAction(formData: FormData) {

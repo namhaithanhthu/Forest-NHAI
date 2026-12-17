@@ -16,6 +16,7 @@ Decide what to eat, then find nearby places that serve it. The MVP covers **Hoà
 | Restaurant detail page with directions, honest "Not available" for missing data | US-006, BR-012, BR-056 |
 | Random dish picker with category filter and repeat avoidance | US-008, US-009, BR-031 to BR-035 |
 | Admin: verify, reject and price restaurant-dish links; add and deactivate foods | US-024 (minimal), US-025, BR-015 to BR-018 |
+| Admin verification queue: filter by dish and status, launch foods missing verified restaurants first, "Save and next" through the list | US-025, BR-015 to BR-017 |
 | Coverage notice outside Hoàn Kiếm | BR-063 |
 | Admin coverage page at `/admin/coverage`: verified, unverified and needs-recheck restaurants and verified prices per food, against the launch target | BR-063 |
 
@@ -61,6 +62,7 @@ src/
     admin-data.ts       admin queries and validation
     verification.ts     link status rules (BR-015 to BR-017)
     coverage.ts         launch readiness per food (BR-063)
+    queue.ts            verification queue order and navigation (US-025)
     score.ts            recommendation score (BR-025, BR-026)
     geo.ts, text.ts     distance and Vietnamese-aware search helpers
 scripts/                OSM import, DB reset, test loader
