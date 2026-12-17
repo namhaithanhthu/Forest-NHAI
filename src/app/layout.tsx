@@ -23,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav className="nav" aria-label="Main">
               <Link href="/foods">Foods</Link>
               <Link href="/restaurants">Nearby</Link>
+              <Link href="/specialties">Specialties</Link>
               <Link href="/random">Pick for me</Link>
             </nav>
           </div>

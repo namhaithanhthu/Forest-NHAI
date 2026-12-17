@@ -17,6 +17,8 @@ import {
   ValidationError,
 } from "@/lib/admin-data";
 import { nextInQueue, parseQueueParams, queueQuery } from "@/lib/queue";
+import { parseSpecialtyInput, SpecialtyInputError } from "@/lib/specialty";
+import { createSpecialty, deleteSpecialty, updateSpecialty } from "@/lib/specialties";
 
 function back(path: string, key: "error" | "ok", message: string): never {
   const sep = path.includes("?") ? "&" : "?";
@@ -24,7 +26,7 @@ function back(path: string, key: "error" | "ok", message: string): never {
 }
 
 function errorMessage(err: unknown): string {
-  if (err instanceof ValidationError) return err.message;
+  if (err instanceof ValidationError || err instanceof SpecialtyInputError) return err.message;
   console.error("[admin]", err);
   return "Something went wrong. Please try again.";
 }
@@ -124,4 +126,41 @@ export async function toggleFoodAction(formData: FormData) {
   }
   revalidatePath("/", "layout");
   back("/admin/foods", "ok", "Food updated.");
+}
+
+// Local specialties (US-019, BR-047, BR-048)
+
+export async function createSpecialtyAction(formData: FormData) {
+  await requireAdmin();
+  let specialtyId: number;
+  try {
+    specialtyId = createSpecialty(parseSpecialtyInput(formData));
+  } catch (err) {
+    back("/admin/specialties/new", "error", errorMessage(err));
+  }
+  revalidatePath("/", "layout");
+  back(`/admin/specialties/${specialtyId}`, "ok", "Specialty saved.");
+}
+
+export async function updateSpecialtyAction(formData: FormData) {
+  await requireAdmin();
+  const specialtyId = Number(formData.get("id"));
+  try {
+    updateSpecialty(id(formData.get("id")), parseSpecialtyInput(formData));
+  } catch (err) {
+    back(`/admin/specialties/${Number.isInteger(specialtyId) && specialtyId > 0 ? specialtyId : ""}`, "error", errorMessage(err));
+  }
+  revalidatePath("/", "layout");
+  back(`/admin/specialties/${specialtyId}`, "ok", "Changes saved.");
+}
+
+export async function deleteSpecialtyAction(formData: FormData) {
+  await requireAdmin();
+  try {
+    deleteSpecialty(id(formData.get("id")));
+  } catch (err) {
+    back("/admin/specialties", "error", errorMessage(err));
+  }
+  revalidatePath("/", "layout");
+  back("/admin/specialties", "ok", "Specialty deleted.");
 }

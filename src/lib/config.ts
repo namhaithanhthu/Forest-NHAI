@@ -59,6 +59,10 @@ export const config = {
       "Cà phê trứng",
     ],
   },
+  // Areas a local specialty can be associated with (BR-047).
+  specialties: {
+    areas: ["Hà Nội", "Hoàn Kiếm"],
+  },
 } as const;
 
 export type RecommendationFactor = keyof typeof config.recommendationWeights;

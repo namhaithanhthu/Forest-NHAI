@@ -83,6 +83,34 @@ CREATE TABLE IF NOT EXISTS restaurant_foods (
 );
 CREATE INDEX IF NOT EXISTS idx_rf_food ON restaurant_foods(food_id, status);
 CREATE INDEX IF NOT EXISTS idx_rf_restaurant ON restaurant_foods(restaurant_id);
+
+-- Local specialties (BR-047, BR-048). Every specialty carries a source; only
+-- verified ones are shown publicly. No specialties are seeded: each one is
+-- added by an administrator together with its source.
+CREATE TABLE IF NOT EXISTS specialties (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL UNIQUE,
+  name_search TEXT NOT NULL,
+  description TEXT NOT NULL,
+  area TEXT NOT NULL,
+  claim_type TEXT NOT NULL CHECK (claim_type IN ('origin','local_popularity')),
+  source_title TEXT NOT NULL CHECK (length(trim(source_title)) > 0),
+  source_url TEXT,
+  status TEXT NOT NULL DEFAULT 'unverified' CHECK (status IN ('unverified','verified','rejected')),
+  verified_at TEXT,
+  notes TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_specialties_status ON specialties(status, area);
+
+CREATE TABLE IF NOT EXISTS specialty_foods (
+  specialty_id INTEGER NOT NULL REFERENCES specialties(id) ON DELETE CASCADE,
+  food_id INTEGER NOT NULL REFERENCES foods(id) ON DELETE CASCADE,
+  PRIMARY KEY (specialty_id, food_id)
+);
+CREATE INDEX IF NOT EXISTS idx_sf_food ON specialty_foods(food_id);
 `;
 
 const globalForDb = globalThis as unknown as { __foodNearbyDb?: DatabaseSync };

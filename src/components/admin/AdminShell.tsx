@@ -5,7 +5,7 @@ export function AdminShell({
   active,
   children,
 }: {
-  active: "links" | "new" | "foods" | "coverage";
+  active: "links" | "new" | "foods" | "coverage" | "specialties";
   children: React.ReactNode;
 }) {
   const tab = (key: typeof active, href: string, label: string) => (
@@ -28,6 +28,7 @@ export function AdminShell({
         {tab("new", "/admin/links/new", "+ Add link")}
         {tab("foods", "/admin/foods", "Foods")}
         {tab("coverage", "/admin/coverage", "Coverage")}
+        {tab("specialties", "/admin/specialties", "Specialties")}
       </nav>
       {children}
     </div>

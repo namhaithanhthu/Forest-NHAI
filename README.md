@@ -19,6 +19,7 @@ Decide what to eat, then find nearby places that serve it. The MVP covers **Hoà
 | Admin verification queue: filter by dish and status, launch foods missing verified restaurants first, "Save and next" through the list | US-025, BR-015 to BR-017 |
 | Coverage notice outside Hoàn Kiếm | BR-063 |
 | Admin coverage page at `/admin/coverage`: verified, unverified and needs-recheck restaurants and verified prices per food, against the launch target | BR-063 |
+| Local specialties at `/specialties`, each with its source, area and related foods; admin at `/admin/specialties`. Only verified ones are public. | US-019, BR-047, BR-048 |
 
 **Data:** restaurants come from an OpenStreetMap snapshot in `data/osm-hoan-kiem.json` (© OpenStreetMap contributors, ODbL). Dish links guessed from place names and tags are stored as **unverified** and shown as "May serve this dish. Availability not confirmed." Only an admin can mark a link verified, and only with an evidence source.
 
@@ -63,6 +64,8 @@ src/
     verification.ts     link status rules (BR-015 to BR-017)
     coverage.ts         launch readiness per food (BR-063)
     queue.ts            verification queue order and navigation (US-025)
+    specialty.ts        local specialty validation and wording (BR-047, BR-048)
+    specialties.ts      local specialty queries
     score.ts            recommendation score (BR-025, BR-026)
     geo.ts, text.ts     distance and Vietnamese-aware search helpers
 scripts/                OSM import, DB reset, test loader
