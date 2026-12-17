@@ -6,6 +6,7 @@ import { getDb } from "./db";
 import { config } from "./config";
 import { normalizeSearch, slugify } from "./text";
 import { effectiveStatus, isLinkStatus, type LinkStatus } from "./verification";
+import { computeCoverage, type CoverageLink, type CoverageReport } from "./coverage";
 
 export type AdminLink = {
   id: number;
@@ -110,6 +111,22 @@ export function listFoodsAdmin() {
     verifiedLinks: number;
     unverifiedLinks: number;
   }[];
+}
+
+/** Launch readiness per food (BR-063). */
+export function coverageReport(): CoverageReport {
+  const db = getDb();
+  const foods = (
+    db.prepare("SELECT id, name, slug, active FROM foods").all() as { id: number; name: string; slug: string; active: number }[]
+  ).map((f) => ({ ...f, active: f.active === 1 }));
+  const links = db
+    .prepare(
+      `SELECT food_id AS foodId, status, last_checked_at AS lastCheckedAt, price_amount AS priceAmount,
+              price_verification AS priceVerification, price_updated_at AS priceUpdatedAt
+       FROM restaurant_foods`,
+    )
+    .all() as CoverageLink[];
+  return computeCoverage(foods, links);
 }
 
 // ---------------------------------------------------------------------------

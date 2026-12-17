@@ -36,6 +36,29 @@ export const config = {
   admin: {
     sessionHours: 12,
   },
+  // Launch readiness (BR-063): the launch area is ready when every launch food
+  // has at least this many verified restaurants.
+  coverage: {
+    minVerifiedRestaurants: 3,
+    // The most common foods in the catalog. Names must match the foods table.
+    launchFoods: [
+      "Phở bò",
+      "Phở gà",
+      "Bún chả",
+      "Bún riêu",
+      "Bún đậu mắm tôm",
+      "Bún thang",
+      "Bánh mì",
+      "Bánh cuốn",
+      "Nem rán",
+      "Phở cuốn",
+      "Gỏi cuốn",
+      "Bánh tôm",
+      "Chả cá",
+      "Xôi",
+      "Cà phê trứng",
+    ],
+  },
 } as const;
 
 export type RecommendationFactor = keyof typeof config.recommendationWeights;
