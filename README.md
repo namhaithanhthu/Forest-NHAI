@@ -16,7 +16,9 @@ Decide what to eat, then find nearby places that serve it. The MVP covers **Hoà
 | Restaurant detail page with directions, honest "Not available" for missing data | US-006, BR-012, BR-056 |
 | Random dish picker with category filter and repeat avoidance | US-008, US-009, BR-031 to BR-035 |
 | Admin: verify, reject and price restaurant-dish links; add and deactivate foods | US-024 (minimal), US-025, BR-015 to BR-018 |
+| Admin verification queue: filter by dish and status, launch foods missing verified restaurants first, "Save and next" through the list | US-025, BR-015 to BR-017 |
 | Coverage notice outside Hoàn Kiếm | BR-063 |
+| Admin coverage page at `/admin/coverage`: verified, unverified and needs-recheck restaurants and verified prices per food, against the launch target | BR-063 |
 | Local specialties at `/specialties`, each with its source, area and related foods; admin at `/admin/specialties`. Only verified ones are public. | US-019, BR-047, BR-048 |
 
 **Data:** restaurants come from an OpenStreetMap snapshot in `data/osm-hoan-kiem.json` (© OpenStreetMap contributors, ODbL). Dish links guessed from place names and tags are stored as **unverified** and shown as "May serve this dish. Availability not confirmed." Only an admin can mark a link verified, and only with an evidence source.
@@ -55,11 +57,13 @@ src/
   components/           UI components (map, finder, random picker)
   data/catalog.ts       seed categories and foods, keywords for inferring links
   lib/
-    config.ts           configurable defaults (radius, expiry, weights, launch area)
+    config.ts           configurable defaults (radius, expiry, weights, launch area, launch foods)
     db.ts               SQLite schema and first-run seeding
     queries.ts          public read queries
     admin-data.ts       admin queries and validation
     verification.ts     link status rules (BR-015 to BR-017)
+    coverage.ts         launch readiness per food (BR-063)
+    queue.ts            verification queue order and navigation (US-025)
     specialty.ts        local specialty validation and wording (BR-047, BR-048)
     specialties.ts      local specialty queries
     score.ts            recommendation score (BR-025, BR-026)
@@ -70,7 +74,7 @@ data/                   OSM snapshot (committed) and local DB (ignored)
 
 ## Before a public launch
 
-- Verify restaurant-dish links in Hoàn Kiếm until common dishes have at least one verified nearby place (BR-063).
+- Verify restaurant-dish links in Hoàn Kiếm until every launch food has enough verified restaurants (BR-063). The launch foods and the target (3 restaurants each) are `coverage` in `src/lib/config.ts`; progress is on `/admin/coverage`.
 - Move map tiles off `tile.openstreetmap.org` to a commercial or self-hosted tile provider.
 - Move from SQLite to a hosted database if you deploy to serverless hosting, which has no persistent disk.
 - Review the defaults in `src/lib/config.ts` and BUSINESS_RULES.md section 17.

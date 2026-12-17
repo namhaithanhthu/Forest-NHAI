@@ -6,6 +6,8 @@ import { getDb } from "./db";
 import { config } from "./config";
 import { normalizeSearch, slugify } from "./text";
 import { effectiveStatus, isLinkStatus, type LinkStatus } from "./verification";
+import { computeCoverage, type CoverageLink, type CoverageReport } from "./coverage";
+import { sortByPriority, type LinkFilter, type LinkSort, type QueueParams } from "./queue";
 
 export type AdminLink = {
   id: number;
@@ -38,16 +40,19 @@ const LINK_SELECT = `
   JOIN restaurants r ON r.id = rf.restaurant_id
   JOIN foods f ON f.id = rf.food_id`;
 
-export type LinkFilter = "all" | LinkStatus | "needs-recheck";
+export type { LinkFilter } from "./queue";
 
-export function listLinks(opts: { filter?: LinkFilter; q?: string; foodId?: number; limit?: number } = {}) {
+type LinkQuery = { filter?: LinkFilter; q?: string; foodId?: number | null; sort?: LinkSort; limit?: number };
+
+function queryLinks(opts: LinkQuery): AdminLink[] {
   const params: (string | number)[] = [];
   const where: string[] = [];
-  if (opts.filter && opts.filter !== "all" && opts.filter !== "needs-recheck" && opts.filter !== "expired") {
+  const recheck = opts.filter === "needs-recheck";
+  if (opts.filter && opts.filter !== "all" && !recheck) {
     where.push("rf.status = ?");
     params.push(opts.filter);
   }
-  if (opts.filter === "needs-recheck" || opts.filter === "expired") where.push("rf.status IN ('verified','expired')");
+  if (recheck) where.push("rf.status IN ('verified','expired')");
   if (opts.foodId) {
     where.push("rf.food_id = ?");
     params.push(opts.foodId);
@@ -57,23 +62,42 @@ export function listLinks(opts: { filter?: LinkFilter; q?: string; foodId?: numb
     where.push("(r.name_search LIKE ? OR f.name_search LIKE ?)");
     params.push(`%${q}%`, `%${q}%`);
   }
-  const sql = `${LINK_SELECT} ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY rf.updated_at DESC`;
+  const sql = `${LINK_SELECT} ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY rf.updated_at DESC, rf.id DESC`;
   let rows = (getDb().prepare(sql).all(...params) as Omit<AdminLink, "effectiveStatus">[]).map((l) => ({
     ...l,
     effectiveStatus: effectiveStatus(l.status, l.lastCheckedAt),
   }));
-  if (opts.filter === "needs-recheck" || opts.filter === "expired") rows = rows.filter((l) => l.effectiveStatus === "expired");
-  return { total: rows.length, links: rows.slice(0, opts.limit ?? 100) };
+  // A verified link past the verification period needs a recheck (BR-017).
+  if (recheck) rows = rows.filter((l) => l.effectiveStatus === "expired");
+  else if (opts.filter === "verified") rows = rows.filter((l) => l.effectiveStatus === "verified");
+  return rows;
 }
 
-export function linkCounts() {
-  const { total, links } = listLinks({ limit: Number.MAX_SAFE_INTEGER });
-  const counts = { all: total, unverified: 0, verified: 0, rejected: 0, "needs-recheck": 0 };
-  for (const l of links) {
+export function listLinks(opts: LinkQuery = {}) {
+  const report = coverageReport();
+  const coverage = new Map(report.foods.map((c) => [c.id, c]));
+  let rows = queryLinks(opts);
+  if (opts.sort === "priority") rows = sortByPriority(rows, coverage);
+  return { total: rows.length, links: rows.slice(0, opts.limit ?? 100), coverage };
+}
+
+/** Ids of every link in a queue, in display order. */
+export function queueIds(p: QueueParams): number[] {
+  return listLinks({ ...p, limit: Number.MAX_SAFE_INTEGER }).links.map((l) => l.id);
+}
+
+export function linkCounts(foodId?: number | null) {
+  const rows = queryLinks({ foodId });
+  const counts: Record<LinkFilter, number> = { all: rows.length, unverified: 0, verified: 0, rejected: 0, "needs-recheck": 0 };
+  for (const l of rows) {
     if (l.effectiveStatus === "expired") counts["needs-recheck"]++;
-    else if (l.status in counts) counts[l.status as "unverified" | "verified" | "rejected"]++;
+    else if (l.effectiveStatus in counts) counts[l.effectiveStatus as "unverified" | "verified" | "rejected"]++;
   }
   return counts;
+}
+
+export function listFoodOptions() {
+  return getDb().prepare("SELECT id, name FROM foods ORDER BY name").all() as { id: number; name: string }[];
 }
 
 export function getLink(id: number): AdminLink | null {
@@ -110,6 +134,22 @@ export function listFoodsAdmin() {
     verifiedLinks: number;
     unverifiedLinks: number;
   }[];
+}
+
+/** Launch readiness per food (BR-063). */
+export function coverageReport(): CoverageReport {
+  const db = getDb();
+  const foods = (
+    db.prepare("SELECT id, name, slug, active FROM foods").all() as { id: number; name: string; slug: string; active: number }[]
+  ).map((f) => ({ ...f, active: f.active === 1 }));
+  const links = db
+    .prepare(
+      `SELECT food_id AS foodId, status, last_checked_at AS lastCheckedAt, price_amount AS priceAmount,
+              price_verification AS priceVerification, price_updated_at AS priceUpdatedAt
+       FROM restaurant_foods`,
+    )
+    .all() as CoverageLink[];
+  return computeCoverage(foods, links);
 }
 
 // ---------------------------------------------------------------------------
