@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: `Decide what to eat and find nearby places to eat it in ${config.launchArea.name}.`,
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#c2410c" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#7e22ce" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

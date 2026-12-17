@@ -92,7 +92,7 @@ export default function MapView({
     if (radiusKm) {
       L.circle([center.lat, center.lng], {
         radius: radiusKm * 1000,
-        color: "#c2410c",
+        color: "#7e22ce",
         weight: 1,
         fillOpacity: 0.04,
         interactive: false,
@@ -103,7 +103,7 @@ export default function MapView({
         radius: 8,
         color: "#fff",
         weight: 3,
-        fillColor: "#c2410c",
+        fillColor: "#7e22ce",
         fillOpacity: 1,
       })
         .bindTooltip(escapeHtml(userPoint.label))
